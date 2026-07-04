@@ -1,0 +1,102 @@
+# Quartus 构建输出
+db/
+incremental_db/
+output_files/
+rtl_work/
+*.rpt
+*.summary
+*.smsg
+*.pin
+*.sof
+*.qmsg
+*.ammdb
+
+# ModelSim 生成文件
+simulation/modelsim/work/
+simulation/modelsim/rtl_work/
+simulation/modelsim/gate_work/
+simulation/modelsim/verilog_libs/
+simulation/modelsim/*.wlf
+simulation/modelsim/wlf*
+simulation/modelsim/transcript
+simulation/modelsim/msim_transcript
+simulation/modelsim/*.vcd
+simulation/modelsim/*.sdo
+simulation/modelsim/*.vo
+simulation/modelsim/*.sft
+
+# 备份与临时文件
+*.bak
+*.bak*
+*.tmp
+
+# Quartus 工作区文件
+*.qws
+
+# ModelSim 波形文件（根目录）
+*.wlf
+transcript
+wave
+modelsim.ini
+
+# VS Code / IDE
+.claude/
+.vscode/
+.idea/
+.vs/
+.understand-anything/
+tmp/
+
+# Quartus IP 生成文件
+greybox_tmp/
+ip/altpll/
+ip/altsyncram/
+verilog_libs/
+
+# Quartus 额外报告
+*_nativelink_simulation.rpt
+PLLJ_PLLSPE_INFO.txt
+
+# ========== STM32 项目 (06A_STM32) ==========
+
+# Keil MDK-ARM 构建输出
+*.uvguix.*
+*.crf
+*.d
+*.o
+*.lst
+*.axf
+*.htm
+*.lnp
+*.sct
+*.dep
+*.build_log.htm
+MDK-ARM/06A/
+MDK-ARM/DebugConfig/
+MDK-ARM/RTE/
+
+# STM32CubeMX 生成
+.mxproject
+
+# 调试和临时文件
+*.ini
+*.exe
+*.dll
+*.bin
+*.elf
+*.map
+*.o
+*.d
+*.crf
+*.obj
+*.a
+*.lib
+*.bak*
+*.tmp
+~$*
+.git/
+.qsys_edit/
+build/
+build-*/
+Debug/
+Release/
