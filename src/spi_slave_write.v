@@ -1,3 +1,15 @@
+/*
+ * Project handoff note
+ * --------------------
+ * This module is the bridge from buffered ADC samples to the STM32 SPI master.
+ * It sends one 24-bit word per transfer:
+ *
+ *   [23:12] = channel A sample
+ *   [11:0]  = channel B sample
+ *
+ * The MCU side reads 4 bytes and reconstructs the two 12-bit values. Keep this
+ * framing aligned with the unpacking code in 06A_STM32/06A/Core/Src/main.c.
+ */
 module spi_slave_write (
     clk_50m,      // 系统时钟 50MHz
     rst_n,        // 系统复位信号,低电平有效
@@ -82,6 +94,9 @@ module spi_slave_write (
                 buffer_valid  <= 1'b1;
             end
             */
+            // Capture the latest complete A/B sample pair. This project favors
+            // "latest sample wins" behavior over preserving every intermediate
+            // sample when the MCU reads more slowly than the FPGA produces data.
             if(data_valid) begin
                 buffered_data <= {data_a_in, data_b_in};
                 buffer_valid  <= 1'b1;
@@ -90,6 +105,8 @@ module spi_slave_write (
             if(buffer_valid && !spi_active)
                 spi_int <= 1'b1;
 
+            // A falling CS starts a transfer. The buffered word is frozen into
+            // reg_data so the outgoing 24-bit frame cannot change mid-transfer.
             if(neg_spi_cs && buffer_valid) begin
                 spi_active   <= 1'b1;
                 reg_data     <= buffered_data;

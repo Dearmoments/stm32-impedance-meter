@@ -330,6 +330,12 @@ int main(void)
 	LCD_Init();
   LCD_Fill(0,0,LCD_W,LCD_H,BLACK);
   /* USER CODE BEGIN 2 */
+  /* Handoff map:
+   * - USART1 DMA keeps one-byte command/status reception alive.
+   * - ADC1/ADC3 DMA collect local analog channels for FFT/reference checks.
+   * - SPI1 reads the FPGA 24-bit sample frame when PA3 reports data ready.
+   * - The Hanning/convolution buffers are prepared once before the main loop.
+   */
   HAL_UART_Receive_DMA(&huart1,(uint8_t*)usart_BUFF_8 ,1);
 	HAL_ADC_Start_DMA(&hadc1, (uint32_t *)ADC1_BUFF_16, 2048);
   HAL_ADC_Start_DMA(&hadc3, (uint32_t *)ADC3_BUFF_16, 2048);
@@ -343,6 +349,12 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+        /* Main runtime path:
+         * 1. PA3 acts as the FPGA data-ready level.
+         * 2. When ready, STM32 pulls PA4 low and reads one SPI frame.
+         * 3. The 24-bit payload is split into two 12-bit ADC channels.
+         * 4. Later code runs FFT/phase/impedance calculations and updates LCD.
+         */
 		if(HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_3) == GPIO_PIN_RESET) mcu_spi_rx=0;
 		if(HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_3) == GPIO_PIN_SET)   mcu_spi_rx=1;
 	  if(!mcu_spi_rx) adc_index=0;

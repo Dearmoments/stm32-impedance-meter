@@ -1,3 +1,20 @@
+/*
+ * Project handoff note
+ * --------------------
+ * This is the FPGA top-level for the impedance-measurement project.
+ * Read it as a wiring map rather than an algorithm module:
+ *
+ *   AD9238 -> ad9238_collect -> ram_wrapper -> ad9238_ctrl -> spi_slave_write
+ *                                      |
+ *                                      +-> MCU reads samples over SPI
+ *
+ * DDS output is independent from the sample-read path and is instantiated at
+ * the bottom of this file through dds_ad9767_top.
+ *
+ * Important: the PLL instance below is currently commented out in this source.
+ * Before treating this file as a build-clean top level, check the clock wiring
+ * in Quartus and confirm adc_clk_65m / logic_clk_50m are driven as intended.
+ */
 module ad9238_TOP (
     input  wire        clk_50m,        // 系统输入时钟 50MHz
     input  wire        rst_n,          // 系统复位，低电平有效
@@ -55,6 +72,7 @@ module ad9238_TOP (
     wire        data_valid;     // SPI 数据有效指示
 
     // 1. 锁相环：生成 ADC 采样时钟与逻辑时钟
+    // 接手时优先核对这一段：采样、RAM 写入和 SPI 读出都依赖下面两个时钟。
    // pll_ctrl u_pll_ctrl (
      //   .clk_50m      (clk_50m),       // 输入系统时钟
      //   .rst_n        (rst_n),         // 复位
